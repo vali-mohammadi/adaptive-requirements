@@ -40,6 +40,7 @@
       "js-yaml@3": "^3.15.2",
       "js-yaml@4": "^4.3.2",
       "minimatch@10": "^11.0.1",
+      "semver@7": "^7.8.6",
       "source-map-js@1": "^1.2.2",
       "tinypool@2": "^2.1.2",
       "undici@7": "^7.30.1"
