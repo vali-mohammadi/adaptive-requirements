@@ -328,7 +328,7 @@ Returns the starting step ID. When `options.requirements` and `options.formData`
 
 #### `getNextStepId(flow, currentStepId, data, options?)`
 
-Returns the next step ID. Evaluates navigation rules first (for conditional step skipping), then falls back to sequential order. Skips steps with no visible fields.
+Returns the next step ID. Evaluates navigation rules first (for conditional step skipping), then falls back to sequential order. Rules that point to the current step or an earlier one are ignored. Skips steps with no visible fields.
 
 #### `getPreviousStepId(flow, currentStepId)`
 

@@ -882,6 +882,7 @@ export function stepHasVisibleFields<TFieldId extends string = string>(
 /**
  * Resolve the next step ID from current step using flow.navigation.rules and step order.
  * Evaluates rules in order; first rule whose `when` is truthy returns that rule's stepId.
+ * Rules that point to the current step or an earlier one are ignored, so navigation always moves forward.
  * If no rule matches, returns the next step in flow.steps, or undefined if at last step.
  * When requirements is provided, steps with no visible fields are skipped (so we never land on an empty step).
  */
@@ -901,6 +902,11 @@ export function getNextStepId<TFieldId extends string = string>(
   let candidate: string | undefined;
   if (flow.navigation?.rules?.length) {
     for (const rule of flow.navigation.rules) {
+      // Rules are not tied to a step, so one that already fired still matches later on. Only follow it forward.
+      const targetIndex = flow.steps.findIndex((s) => s.id === rule.action.stepId);
+      if (targetIndex !== -1 && targetIndex <= stepIndex) {
+        continue;
+      }
       if (runRule(rule.when, context, options?.engine?.customOperations)) {
         candidate = rule.action.stepId;
         break;

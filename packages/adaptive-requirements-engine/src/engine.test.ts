@@ -10,6 +10,7 @@ import {
   checkFieldAsync,
   clearHiddenFieldValues,
   createAdapter,
+  getNextStepId,
   initializeFormData,
   resolveFieldOptions,
   resolveLabel,
@@ -1267,6 +1268,44 @@ describe(applyExclusions, () => {
     const result = applyExclusions(requirements, { toggle: false, detail: 'value' });
     expect(result['detail']).toBeUndefined();
     expect(result['status']).toBe('no_detail');
+  });
+});
+
+describe(getNextStepId, () => {
+  const requirements: RequirementsObject = {
+    fields: [
+      { id: 'plan', type: 'text' },
+      { id: 'extras', type: 'text', visibleWhen: { '==': [{ var: 'plan' }, 'full'] } },
+      { id: 'notes', type: 'text' },
+    ],
+    flow: {
+      steps: [
+        { id: 'plan_step', fields: ['plan'] },
+        { id: 'extras_step', fields: ['extras'] },
+        { id: 'notes_step', fields: ['notes'] },
+      ],
+      navigation: {
+        start: 'plan_step',
+        rules: [{ when: { '!=': [{ var: 'plan' }, ''] }, action: { type: 'goto', stepId: 'extras_step' } }],
+      },
+    },
+  };
+  const flow = requirements.flow!;
+
+  it('follows a matching rule to a later step', () => {
+    expect(getNextStepId(flow, 'plan_step', { plan: 'full' }, { requirements })).toBe('extras_step');
+  });
+
+  it('moves on when a matching rule points to the current step', () => {
+    expect(getNextStepId(flow, 'extras_step', { plan: 'full' }, { requirements })).toBe('notes_step');
+  });
+
+  it('returns undefined on the last step when a matching rule points back', () => {
+    expect(getNextStepId(flow, 'notes_step', { plan: 'full' }, { requirements })).toBeUndefined();
+  });
+
+  it('skips the target of a matching rule when that step has no visible fields', () => {
+    expect(getNextStepId(flow, 'plan_step', { plan: 'basic' }, { requirements })).toBe('notes_step');
   });
 });
 

@@ -404,6 +404,16 @@ describe('claims submission schema', () => {
       expect(next).toBe('financials');
     });
 
+    it('getNextStepId from financials with wellness goes to documentation (goto rule already followed)', () => {
+      const next = getNextStepId(flow, 'financials', wellnessClaimData, { requirements: schema });
+      expect(next).toBe('documentation');
+    });
+
+    it('getNextStepId from documentation with wellness returns undefined', () => {
+      const next = getNextStepId(flow, 'documentation', wellnessClaimData, { requirements: schema });
+      expect(next).toBeUndefined();
+    });
+
     it('getPreviousStepId from financials returns treatment_details (sequential)', () => {
       expect(getPreviousStepId(flow, 'financials')).toBe('treatment_details');
     });
